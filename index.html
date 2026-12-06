@@ -138,7 +138,7 @@
             font-weight: bold;
         }
 
-        /* 搜尋與篩選列 */
+        /* 搜尋與星級篩選列 */
         .filter-bar {
             width: 90%;
             max-width: 1100px;
@@ -150,27 +150,29 @@
             align-items: center;
         }
 
-        .filter-bar input[type="text"] {
+        .filter-bar input[type="text"],
+        .filter-bar select {
             padding: 10px 14px;
-            width: 260px;
             border: 1px solid #cfd8dc;
             border-radius: 6px;
             font-size: 15px;
+            font-family: inherit;
+            background-color: white;
+            color: #263238;
             outline: none;
         }
 
-        .filter-bar input[type="text"]:focus {
-            border-color: #176b87;
+        .filter-bar input[type="text"] {
+            width: 260px;
         }
 
-        .filter-check {
-            background-color: white;
-            padding: 9px 14px;
-            border-radius: 6px;
-            border: 1px solid #cfd8dc;
-            font-size: 14px;
+        .filter-bar select {
             cursor: pointer;
-            user-select: none;
+        }
+
+        .filter-bar input[type="text"]:focus,
+        .filter-bar select:focus {
+            border-color: #176b87;
         }
 
         /* 州別子選單按鈕樣式 */
@@ -358,19 +360,24 @@
         </button>
     </div>
 
-    <!-- 搜尋與評分篩選列 -->
+    <!-- 搜尋與星級下拉選單列 -->
     <div class="filter-bar">
         <input type="text" id="searchInput" placeholder="🔍 搜尋景點、城市或特色（如：海灘、夜市）" oninput="applyFilters()">
-        <label class="filter-check">
-            <input type="checkbox" id="highScoreOnly" onchange="applyFilters()"> 只看綜合評分 4.8 以上
-        </label>
-        <button style="background-color:#607d8b; padding:9px 14px; font-size:14px;" onclick="resetFilters()">重設篩選</button>
+        <select id="minScoreSelect" onchange="applyFilters()" aria-label="篩選最低星級評分">
+            <option value="0">⭐ 全部星級評分</option>
+            <option value="4">⭐ 4.0 顆星以上</option>
+            <option value="4.5">⭐ 4.5 顆星以上</option>
+            <option value="4.7">⭐ 4.7 顆星以上</option>
+            <option value="4.8">⭐ 4.8 顆星以上</option>
+            <option value="4.9">⭐ 4.9 顆星以上</option>
+        </select>
+        <button style="background-color:#607d8b; padding:10px 14px; font-size:14px; margin:0;" onclick="resetFilters()">重設篩選</button>
     </div>
 
     <main id="content">
         <div class="country-intro">
             <h2>歡迎來到旅遊推薦網站！</h2>
-            <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字跨國搜尋全站景點。</p>
+            <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字、選擇星級條件跨國搜尋全站景點。</p>
         </div>
     </main>
 
@@ -740,6 +747,10 @@
         let currentStateKey = null;
         let favorites = JSON.parse(localStorage.getItem("travel_favorites") || "[]");
 
+        function getMinScore() {
+            return parseFloat(document.getElementById("minScoreSelect").value) || 0;
+        }
+
         function updateFavCount() {
             document.getElementById("favCount").textContent = favorites.length;
         }
@@ -754,7 +765,6 @@
             localStorage.setItem("travel_favorites", JSON.stringify(favorites));
             updateFavCount();
 
-            // 重新渲染目前畫面以更新按鈕狀態
             if (currentView === "wishlist") {
                 showWishlist();
             } else {
@@ -772,7 +782,7 @@
             }
         }
 
-        // 取得全站所有景點（附加所屬國家／州標籤，供跨國搜尋與收藏清單使用）
+        // 取得全站所有景點（附加所屬國家／州標籤）
         function getAllSpots() {
             const list = [];
             for (const cKey in travelData) {
@@ -797,7 +807,7 @@
         // 渲染景點卡片
         function renderSpotsHTML(spots, showLocationBadge = false) {
             if (!spots || spots.length === 0) {
-                return `<div class="country-intro"><p class="small">找不到符合條件的景點，試試看調整關鍵字或取消高分篩選。</p></div>`;
+                return `<div class="country-intro"><p class="small">找不到符合條件的景點，試試看調整關鍵字或降低星級篩選門檻。</p></div>`;
             }
 
             return spots.map(spot => {
@@ -831,14 +841,13 @@
             }).join("");
         }
 
-        // 選擇國家（統一處理單層與多州國家）
+        // 選擇國家
         function selectCountry(countryKey) {
             currentView = "country";
             currentCountryKey = countryKey;
             currentStateKey = null;
             setActiveNav("nav-" + countryKey);
 
-            // 切換國家時清空搜尋框，避免誤以為沒資料
             document.getElementById("searchInput").value = "";
             renderCountryView();
         }
@@ -850,18 +859,17 @@
 
         function renderCountryView() {
             const data = travelData[currentCountryKey];
-            const highOnly = document.getElementById("highScoreOnly").checked;
+            const minScore = getMinScore();
             const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 
-            // 若有輸入搜尋關鍵字，改為全站跨國搜尋
             if (keyword) {
-                renderGlobalSearch(keyword, highOnly);
+                renderGlobalSearch(keyword, minScore);
                 return;
             }
 
             // 情況 A：一般單層國家
             if (data.spots) {
-                const filtered = highOnly ? data.spots.filter(s => s.score >= 4.8) : data.spots;
+                const filtered = data.spots.filter(s => s.score >= minScore);
                 document.getElementById("content").innerHTML = `
                     <div class="country-intro">
                         <h2>${data.name}旅遊推薦</h2>
@@ -889,7 +897,7 @@
 
                 if (currentStateKey && data.states[currentStateKey]) {
                     const state = data.states[currentStateKey];
-                    const filtered = highOnly ? state.spots.filter(s => s.score >= 4.8) : state.spots;
+                    const filtered = state.spots.filter(s => s.score >= minScore);
                     subContent = `
                         <div class="country-intro">
                             <h3>${state.name} 景點介紹</h3>
@@ -913,51 +921,49 @@
             }
         }
 
-        // 跨國關鍵字搜尋
-        function renderGlobalSearch(keyword, highOnly) {
+        // 跨國關鍵字與星級搜尋
+        function renderGlobalSearch(keyword, minScore) {
             setActiveNav(null);
             const allSpots = getAllSpots();
             const matched = allSpots.filter(s => {
                 const text = `${s.name} ${s.description} ${s.reason} ${s.locationLabel}`.toLowerCase();
-                const passKeyword = text.includes(keyword);
-                const passScore = !highOnly || s.score >= 4.8;
+                const passKeyword = !keyword || text.includes(keyword);
+                const passScore = s.score >= minScore;
                 return passKeyword && passScore;
             });
 
+            const titleParts = [];
+            if (keyword) titleParts.push(`關鍵字「${keyword}」`);
+            if (minScore > 0) titleParts.push(`評分 ${minScore} 顆星以上`);
+
             document.getElementById("content").innerHTML = `
                 <div class="country-intro">
-                    <h2>🔍 搜尋結果：「${keyword}」（共 ${matched.length} 筆）</h2>
-                    <p class="small">已自動為您搜尋全站所有國家與地區的景點。</p>
+                    <h2>🔍 篩選結果：${titleParts.join(" ＋ ")}（共 ${matched.length} 筆）</h2>
+                    <p class="small">已自動為您篩選全站所有國家與地區的景點。</p>
                 </div>
                 ${renderSpotsHTML(matched, true)}
             `;
         }
 
-        // 套用搜尋或高分篩選
+        // 套用搜尋或星級選單篩選
         function applyFilters() {
             const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-            const highOnly = document.getElementById("highScoreOnly").checked;
+            const minScore = getMinScore();
 
             if (keyword) {
-                renderGlobalSearch(keyword, highOnly);
+                renderGlobalSearch(keyword, minScore);
             } else if (currentView === "wishlist") {
                 showWishlist();
             } else if (currentView === "country" && currentCountryKey) {
                 renderCountryView();
-            } else if (highOnly) {
-                // 在首頁直接勾選「只看 4.8 以上」時顯示全站高分精選
-                const topSpots = getAllSpots().filter(s => s.score >= 4.8);
-                document.getElementById("content").innerHTML = `
-                    <div class="country-intro">
-                        <h2>⭐ 全站高分精選（綜合評分 4.8 以上，共 ${topSpots.length} 筆）</h2>
-                    </div>
-                    ${renderSpotsHTML(topSpots, true)}
-                `;
+            } else if (minScore > 0) {
+                // 在首頁直接選擇星級門檻時，顯示全站符合該星級的景點
+                renderGlobalSearch("", minScore);
             } else {
                 document.getElementById("content").innerHTML = `
                     <div class="country-intro">
                         <h2>歡迎來到旅遊推薦網站！</h2>
-                        <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字跨國搜尋全站景點。</p>
+                        <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字、選擇星級條件跨國搜尋全站景點。</p>
                     </div>
                 `;
             }
@@ -965,7 +971,7 @@
 
         function resetFilters() {
             document.getElementById("searchInput").value = "";
-            document.getElementById("highScoreOnly").checked = false;
+            document.getElementById("minScoreSelect").value = "0";
             if (currentView === "wishlist") {
                 showWishlist();
             } else if (currentCountryKey) {
@@ -982,11 +988,9 @@
         function showWishlist() {
             currentView = "wishlist";
             setActiveNav("nav-wishlist");
-            const highOnly = document.getElementById("highScoreOnly").checked;
+            const minScore = getMinScore();
             const savedSpots = getAllSpots().filter(s => {
-                const isFav = favorites.includes(s.id);
-                const passScore = !highOnly || s.score >= 4.8;
-                return isFav && passScore;
+                return favorites.includes(s.id) && s.score >= minScore;
             });
 
             document.getElementById("content").innerHTML = `
@@ -996,7 +1000,7 @@
                 </div>
                 ${savedSpots.length > 0
                     ? renderSpotsHTML(savedSpots, true)
-                    : `<div class="country-intro"><p class="small">目前還沒有收藏任何景點，快到各國頁面點擊「🤍 加入想去清單」吧！</p></div>`
+                    : `<div class="country-intro"><p class="small">目前沒有符合條件的收藏景點，可調整上方星級選單或到各國頁面點擊「🤍 加入想去清單」！</p></div>`
                 }
             `;
         }
