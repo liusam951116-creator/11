@@ -6,101 +6,47 @@
     <title>世界旅遊景點推薦</title>
 
     <style>
+        * { box-sizing: border-box; }
+
         body {
             margin: 0;
-            font-family: "Microsoft JhengHei", sans-serif;
-            background-color: #f3f6fa;
+            font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            background: linear-gradient(180deg, #edf4f5 0%, #f6f8fa 280px, #f3f6fa 100%);
             color: #263238;
         }
 
         header {
-            text-align: center;
-            padding: 25px 15px;
-            background-color: white;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            text-align: left;
+            padding: 30px max(5%, calc((100% - 1100px) / 2));
+            background: linear-gradient(115deg, #ffffff 0%, #f4fafb 100%);
+            border-bottom: 1px solid #e2ebee;
+            box-shadow: 0 3px 14px rgba(30, 67, 78, 0.06);
         }
 
-        h1 {
-            color: #176b87;
+        header h1 {
+            color: #145d73;
             margin: 0 0 8px 0;
+            font-size: clamp(25px, 3vw, 34px);
+            letter-spacing: 1px;
+            font-weight: 800;
         }
 
-        /* 封面輪播 */
-        .banner {
-            width: 100%;
-            height: 330px;
-            position: relative;
-            overflow: hidden;
-            background-color: #dce8ed;
-        }
-
-        .banner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: opacity 0.4s ease;
-        }
-
-        .banner-text {
-            position: absolute;
-            bottom: 36px;
-            left: 0;
-            width: 100%;
-            color: white;
-            font-size: 26px;
-            font-weight: bold;
-            text-align: center;
-            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
-            pointer-events: none;
-        }
-
-        .banner-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background-color: rgba(0, 0, 0, 0.45);
-            color: white;
-            border: none;
-            padding: 10px 14px;
-            font-size: 18px;
-            border-radius: 50%;
-            cursor: pointer;
+        header p {
             margin: 0;
-        }
-
-        .banner-btn:hover {
-            background-color: rgba(0, 0, 0, 0.75);
-        }
-
-        .banner-prev { left: 15px; }
-        .banner-next { right: 15px; }
-
-        .banner-dots {
-            position: absolute;
-            bottom: 12px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            margin: 0 4px;
-            background-color: rgba(255, 255, 255, 0.55);
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        .dot.active {
-            background-color: #ffffff;
-            transform: scale(1.2);
+            max-width: 720px;
+            color: #64777e;
+            font-size: 14px;
+            line-height: 1.8;
         }
 
         /* 主選單與工具列 */
         .menu {
-            text-align: center;
-            padding: 20px 10px 10px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 18px 5% 12px;
         }
 
         button {
@@ -109,10 +55,11 @@
             border: none;
             padding: 11px 18px;
             margin: 5px;
-            border-radius: 6px;
+            border-radius: 9px;
             font-size: 15px;
             cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(23, 107, 135, 0.12);
         }
 
         button:hover {
@@ -129,6 +76,78 @@
             background-color: #8e44ad;
         }
 
+        /* 國家依洲別分類的滑入式下拉選單 */
+        .region-dropdown {
+            position: relative;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .region-trigger {
+            margin: 0;
+        }
+
+        .region-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 190px;
+            padding: 8px;
+            background: white;
+            border: 1px solid #d8e0e5;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+            z-index: 1000;
+            text-align: left;
+        }
+
+        .region-dropdown:hover .region-menu,
+        .region-dropdown:focus-within .region-menu {
+            display: block;
+        }
+
+        .region-title {
+            padding: 8px 10px 5px;
+            color: #607d8b;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .region-menu .country-btn {
+            display: block;
+            width: 100%;
+            margin: 2px 0;
+            padding: 9px 10px;
+            background: white;
+            color: #263238;
+            text-align: left;
+            border-radius: 5px;
+        }
+
+        .region-menu .country-btn:hover {
+            background: #eaf3f6;
+            color: #176b87;
+        }
+
+        .region-menu .country-btn.active {
+            background: #fff0df;
+            color: #b85d0b;
+        }
+
+        @media (max-width: 600px) {
+            .region-dropdown {
+                position: static;
+            }
+
+            .region-menu {
+                left: 5%;
+                right: 5%;
+                width: 90%;
+                box-sizing: border-box;
+            }
+        }
+
         .wishlist-toggle-btn:hover {
             background-color: #6c3483;
         }
@@ -138,11 +157,16 @@
             font-weight: bold;
         }
 
-        /* 搜尋與星級篩選列 */
+        /* 搜尋與篩選列 */
         .filter-bar {
             width: 90%;
             max-width: 1100px;
-            margin: 10px auto 15px auto;
+            margin: 8px auto 18px auto;
+            padding: 13px;
+            background: rgba(255,255,255,.82);
+            border: 1px solid #e3ebee;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(38, 65, 75, .045);
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
@@ -150,29 +174,27 @@
             align-items: center;
         }
 
-        .filter-bar input[type="text"],
-        .filter-bar select {
+        .filter-bar input[type="text"] {
             padding: 10px 14px;
+            width: 260px;
             border: 1px solid #cfd8dc;
             border-radius: 6px;
             font-size: 15px;
-            font-family: inherit;
-            background-color: white;
-            color: #263238;
             outline: none;
         }
 
-        .filter-bar input[type="text"] {
-            width: 260px;
-        }
-
-        .filter-bar select {
-            cursor: pointer;
-        }
-
-        .filter-bar input[type="text"]:focus,
-        .filter-bar select:focus {
+        .filter-bar input[type="text"]:focus {
             border-color: #176b87;
+        }
+
+        .filter-check {
+            background-color: white;
+            padding: 9px 14px;
+            border-radius: 6px;
+            border: 1px solid #cfd8dc;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
         }
 
         /* 州別子選單按鈕樣式 */
@@ -204,34 +226,28 @@
         }
 
         .country-intro {
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
+            background: linear-gradient(135deg, #ffffff, #f8fcfd);
+            padding: 24px 26px;
+            border: 1px solid #e7eef0;
+            border-radius: 14px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.045);
         }
 
         .spot {
             background-color: white;
             margin-bottom: 22px;
             padding: 18px;
-            border-radius: 10px;
+            border: 1px solid #e8eef0;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.055);
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .spot:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
-        }
-
-        .spot img {
-            width: 100%;
-            max-height: 280px;
-            object-fit: cover;
-            border-radius: 8px;
-            background-color: #e4ecef;
         }
 
         .spot-header {
@@ -311,22 +327,56 @@
             font-size: 13px;
         }
 
-        @media screen and (min-width: 700px) {
-            .spot {
-                display: flex;
-                gap: 20px;
-                align-items: flex-start;
-            }
-
-            .spot img {
-                width: 42%;
-                height: 265px;
-            }
-
-            .spot-info {
-                width: 58%;
-            }
+        .spot-image {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+            margin-bottom: 14px;
+            background: #e8eef2;
         }
+
+        .home-carousel {
+            position: relative;
+            width: 90%;
+            max-width: 1100px;
+            height: 360px;
+            margin: 18px auto 24px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #dce6eb;
+            box-shadow: 0 10px 28px rgba(25, 58, 70, .16);
+        }
+        .carousel-slide { display: none; width: 100%; height: 100%; position: relative; }
+        .carousel-slide.active { display: block; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .carousel-caption {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            padding: 34px 22px 22px; color: white; font-size: 24px; font-weight: bold;
+            background: linear-gradient(transparent, rgba(0,0,0,.72));
+            text-shadow: 0 1px 4px rgba(0,0,0,.5);
+        }
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,.45); color: white; border: 0;
+            border-radius: 50%; width: 42px; height: 42px; padding: 0;
+            font-size: 24px; margin: 0; z-index: 2;
+        }
+        .carousel-btn:hover { background: rgba(0,0,0,.7); }
+        .carousel-prev { left: 14px; }
+        .carousel-next { right: 14px; }
+        .carousel-dots { position: absolute; bottom: 12px; right: 20px; z-index: 3; display: flex; gap: 7px; }
+        .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+        .carousel-dot.active { background: white; }
+        @media (max-width: 650px) {
+            header { padding: 24px 5%; }
+            .menu { padding-top: 14px; }
+            .home-carousel { height: 230px; }
+            .carousel-caption { font-size: 19px; padding-bottom: 28px; }
+            .spot-image { height: 210px; }
+        }
+
     </style>
 </head>
 
@@ -334,123 +384,81 @@
 
     <header>
         <h1>🌏 世界旅遊景點推薦</h1>
-        <p>選擇國家、搜尋關鍵字或收藏感興趣的景點，規劃你的下一趟旅程</p>
+        <p>探索不同國家的特色景點，收藏心動目的地，規劃下一趟專屬旅程。</p>
     </header>
 
-    <!-- 封面輪播（滑鼠移入暫停，支援左右切換與圓點跳轉） -->
-    <div class="banner" id="bannerBox">
-        <img id="bannerImage"
-             src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600"
-             alt="城市夜景">
-        <div class="banner-text" id="bannerText">一起探索世界的美景</div>
-        <button class="banner-btn banner-prev" onclick="stepBanner(-1)" aria-label="上一張">&#10094;</button>
-        <button class="banner-btn banner-next" onclick="stepBanner(1)" aria-label="下一張">&#10095;</button>
-        <div class="banner-dots" id="bannerDots"></div>
-    </div>
-
-    <!-- 國家與收藏選單 -->
+    <!-- 國家依洲別分類；滑鼠移到洲別即可展開國家清單 -->
     <div class="menu">
-        <button class="country-btn" id="nav-korea" onclick="selectCountry('korea')">🇰🇷 韓國</button>
-        <button class="country-btn" id="nav-japan" onclick="selectCountry('japan')">🇯🇵 日本</button>
-        <button class="country-btn" id="nav-taiwan" onclick="selectCountry('taiwan')">🇹🇼 台灣</button>
-        <button class="country-btn" id="nav-thailand" onclick="selectCountry('thailand')">🇹🇭 泰國</button>
-        <button class="country-btn" id="nav-usa" onclick="selectCountry('usa')">🇺🇸 美國</button>
+        <div class="region-dropdown">
+            <button class="region-trigger" type="button" aria-haspopup="true">🌏 亞洲 ▾</button>
+            <div class="region-menu">
+                <div class="region-title">亞洲</div>
+                <button class="country-btn" id="nav-taiwan" onclick="selectCountry('taiwan')">🇹🇼 台灣</button>
+                <button class="country-btn" id="nav-japan" onclick="selectCountry('japan')">🇯🇵 日本</button>
+                <button class="country-btn" id="nav-korea" onclick="selectCountry('korea')">🇰🇷 韓國</button>
+                <button class="country-btn" id="nav-thailand" onclick="selectCountry('thailand')">🇹🇭 泰國</button>
+            </div>
+        </div>
+
+        <div class="region-dropdown">
+            <button class="region-trigger" type="button" aria-haspopup="true">🌍 歐洲 ▾</button>
+            <div class="region-menu">
+                <div class="region-title">歐洲</div>
+                <button class="country-btn" id="nav-france" onclick="selectCountry('france')">🇫🇷 法國</button>
+                <button class="country-btn" id="nav-italy" onclick="selectCountry('italy')">🇮🇹 義大利</button>
+            </div>
+        </div>
+
+        <div class="region-dropdown">
+            <button class="region-trigger" type="button" aria-haspopup="true">🌎 北美洲 ▾</button>
+            <div class="region-menu">
+                <div class="region-title">北美洲</div>
+                <button class="country-btn" id="nav-usa" onclick="selectCountry('usa')">🇺🇸 美國</button>
+                <button class="country-btn" id="nav-canada" onclick="selectCountry('canada')">🇨🇦 加拿大</button>
+            </div>
+        </div>
+
+
+
+
+
+
+
         <button class="wishlist-toggle-btn" id="nav-wishlist" onclick="showWishlist()">
             ❤️ 想去清單 (<span id="favCount">0</span>)
         </button>
     </div>
 
-    <!-- 搜尋與星級下拉選單列 -->
+    <!-- 搜尋與評分篩選列 -->
     <div class="filter-bar">
-        <input type="text" id="searchInput" placeholder="🔍 搜尋景點、城市或特色（如：海灘、夜市）" oninput="applyFilters()">
-        <select id="minScoreSelect" onchange="applyFilters()" aria-label="篩選最低星級評分">
-            <option value="0">⭐ 全部星級評分</option>
-            <option value="4">⭐ 4.0 顆星以上</option>
-            <option value="4.5">⭐ 4.5 顆星以上</option>
-            <option value="4.7">⭐ 4.7 顆星以上</option>
-            <option value="4.8">⭐ 4.8 顆星以上</option>
-            <option value="4.9">⭐ 4.9 顆星以上</option>
-        </select>
-        <button style="background-color:#607d8b; padding:10px 14px; font-size:14px; margin:0;" onclick="resetFilters()">重設篩選</button>
+        <input type="text" id="searchInput" placeholder="🔍 搜尋景點、國家、城市或特色（如：巴黎、金字塔、海灘）" oninput="applyFilters()">
+        <label class="filter-check">
+            <input type="checkbox" id="highScoreOnly" onchange="applyFilters()"> 只看綜合評分 4.8 以上
+        </label>
+        <button style="background-color:#607d8b; padding:9px 14px; font-size:14px;" onclick="resetFilters()">重設篩選</button>
     </div>
 
     <main id="content">
+        <section class="home-carousel" id="homeCarousel" aria-label="世界景點風景輪播">
+            <div class="carousel-slide active"><img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1600" alt="日本京都風景"><div class="carousel-caption">日本京都・古都風情</div></div>
+            <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600" alt="法國巴黎風景"><div class="carousel-caption">法國巴黎・浪漫城市</div></div>
+            <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1600" alt="美國舊金山風景"><div class="carousel-caption">美國舊金山・海灣景色</div></div>
+            <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600" alt="湖光山色"><div class="carousel-caption">探索世界・遇見不同風景</div></div>
+            <button class="carousel-btn carousel-prev" type="button" onclick="changeSlide(-1)" aria-label="上一張">‹</button>
+            <button class="carousel-btn carousel-next" type="button" onclick="changeSlide(1)" aria-label="下一張">›</button>
+            <div class="carousel-dots" id="carouselDots"></div>
+        </section>
         <div class="country-intro">
             <h2>歡迎來到旅遊推薦網站！</h2>
-            <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字、選擇星級條件跨國搜尋全站景點。</p>
+            <p>點選上方洲別中的國家查看推薦景點，或直接輸入關鍵字搜尋全站景點。</p>
         </div>
     </main>
 
     <footer>
         評分為本網站的示範性主觀推薦分數，並非即時旅客評價。
-        景點照片由 Unsplash 提供，需連接網路才能顯示。
     </footer>
 
     <script>
-        const FALLBACK_IMG = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1000";
-
-        // 封面圖片資料
-        const bannerImages = [
-            {
-                url: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600",
-                title: "一起探索世界的美景"
-            },
-            {
-                url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1600",
-                title: "走進日本的傳統街道"
-            },
-            {
-                url: "https://images.unsplash.com/photo-1538485399081-7191377e8241?w=1600",
-                title: "感受韓國城市的活力"
-            },
-            {
-                url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600",
-                title: "享受陽光與海灘"
-            }
-        ];
-
-        let bannerIndex = 0;
-        let bannerTimer = null;
-
-        function initBannerDots() {
-            const dotsContainer = document.getElementById("bannerDots");
-            dotsContainer.innerHTML = bannerImages
-                .map((_, idx) => `<span class="dot ${idx === 0 ? "active" : ""}" onclick="goBanner(${idx})"></span>`)
-                .join("");
-        }
-
-        function updateBannerView() {
-            document.getElementById("bannerImage").src = bannerImages[bannerIndex].url;
-            document.getElementById("bannerText").textContent = bannerImages[bannerIndex].title;
-            const dots = document.getElementsByClassName("dot");
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].classList.toggle("active", i === bannerIndex);
-            }
-        }
-
-        function stepBanner(step) {
-            bannerIndex = (bannerIndex + step + bannerImages.length) % bannerImages.length;
-            updateBannerView();
-        }
-
-        function goBanner(index) {
-            bannerIndex = index;
-            updateBannerView();
-        }
-
-        function startBannerAuto() {
-            stopBannerAuto();
-            bannerTimer = setInterval(() => stepBanner(1), 4000);
-        }
-
-        function stopBannerAuto() {
-            if (bannerTimer) clearInterval(bannerTimer);
-        }
-
-        const bannerBox = document.getElementById("bannerBox");
-        bannerBox.addEventListener("mouseenter", stopBannerAuto);
-        bannerBox.addEventListener("mouseleave", startBannerAuto);
-
         // 統一資料結構：支援單層 (spots) 與多區域 (states)
         const travelData = {
             korea: {
@@ -637,6 +645,90 @@
                 ]
             },
 
+            france: {
+                name: "🇫🇷 法國",
+                description: "法國以藝術、建築、浪漫街景、美食與葡萄酒文化聞名，從巴黎古蹟到南法海岸都值得探索。",
+                spots: [
+                    {
+                        id: "fr-eiffel",
+                        name: "艾菲爾鐵塔（巴黎）",
+                        image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1000",
+                        description: "艾菲爾鐵塔是巴黎最具代表性的地標，可登塔俯瞰城市，也適合在戰神廣場欣賞塔身景觀。",
+                        score: 4.9, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "春季（4–6月）、秋季（9–10月）",
+                        stayTime: "約 2–3 小時",
+                        reason: "巴黎經典地標，白天與夜晚都有不同景色。"
+                    },
+                    {
+                        id: "fr-louvre",
+                        name: "羅浮宮（巴黎）",
+                        image: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1000",
+                        description: "羅浮宮收藏大量世界知名藝術品，建築本身與玻璃金字塔也是巴黎的重要景觀。",
+                        score: 4.8, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "四季皆宜",
+                        stayTime: "約 3–4 小時",
+                        reason: "適合藝術與歷史愛好者，也是巴黎代表性文化景點。"
+                    }
+                ]
+            },
+
+            italy: {
+                name: "🇮🇹 義大利",
+                description: "義大利擁有羅馬古蹟、文藝復興藝術、運河城市與豐富料理，是歷史文化與美食旅行的熱門目的地。",
+                spots: [
+                    {
+                        id: "it-colosseum",
+                        name: "羅馬競技場（羅馬）",
+                        image: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1000",
+                        description: "羅馬競技場是古羅馬時期留下的重要建築，可以了解古代公共娛樂與建築工程。",
+                        score: 4.9, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "春季（4–6月）、秋季（9–10月）",
+                        stayTime: "約 2 小時",
+                        reason: "歷史價值與建築規模都極具代表性。"
+                    },
+                    {
+                        id: "it-venice",
+                        name: "威尼斯運河（威尼斯）",
+                        image: "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=1000",
+                        description: "威尼斯以運河、橋樑與水上交通聞名，搭乘貢多拉或沿著小巷散步都能感受城市特色。",
+                        score: 4.8, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "春季、初秋",
+                        stayTime: "半日到一日",
+                        reason: "獨特水都景觀，適合散步、拍照與體驗在地文化。"
+                    }
+                ]
+            },
+
+            canada: {
+                name: "🇨🇦 加拿大",
+                description: "加拿大以壯麗山脈、湖泊、森林與多元城市文化聞名，適合自然景觀與戶外活動旅行。",
+                spots: [
+                    {
+                        id: "ca-banff",
+                        name: "班夫國家公園（亞伯達省）",
+                        image: "https://images.unsplash.com/photo-1503614472-8c93d56cd1b0?w=1000",
+                        description: "班夫國家公園以冰河湖、雪山與森林景觀聞名，是加拿大洛磯山脈的重要旅遊區。",
+                        score: 4.9, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "夏季（6–9月）、冬季滑雪季",
+                        stayTime: "二日以上",
+                        reason: "自然景觀壯闊，適合健行、拍照與戶外活動。"
+                    },
+                    {
+                        id: "ca-niagara",
+                        name: "尼加拉瀑布（安大略省）",
+                        image: "https://images.unsplash.com/photo-1489447068241-b3490214e879?w=1000",
+                        description: "尼加拉瀑布水勢壯觀，可從觀景平台欣賞，也有遊船等近距離體驗。",
+                        score: 4.8, recommend: 5, cp: 4, popular: 5,
+                        bestSeason: "春末至秋季",
+                        stayTime: "約 3–5 小時",
+                        reason: "世界知名瀑布景觀，適合安排半日到一日行程。"
+                    }
+                ]
+            },
+
+
+
+
             usa: {
                 name: "🇺🇸 美國",
                 description: "美國幅員遼闊，各州擁有截然不同的城市風貌與自然奇觀。請點選下方推薦的州別，查看當地精選景點：",
@@ -648,7 +740,7 @@
                             {
                                 id: "us-statue",
                                 name: "自由女神像（紐約市）",
-                                image: "https://images.unsplash.com/photo-1605130284535-11dd9eedc58a?w=1000",
+                        image: "https://images.unsplash.com/photo-1605130284535-11dd9eedc58a?w=1000",
                                 description: "自由女神像是美國最具代表性的歷史地標，可搭乘渡輪前往自由島近距離欣賞，並遠眺曼哈頓天際線。",
                                 score: 4.8,
                                 recommend: 5,
@@ -661,7 +753,7 @@
                             {
                                 id: "us-centralpark",
                                 name: "中央公園（紐約市）",
-                                image: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=1000",
+                        image: "https://images.unsplash.com/photo-1534430480872-3498386e7856?w=1000",
                                 description: "位於曼哈頓中心的巨大都市綠洲，四季景色各異，適合散步、野餐、划船或感受紐約客的日常休閒。",
                                 score: 4.7,
                                 recommend: 5,
@@ -680,7 +772,7 @@
                             {
                                 id: "us-goldengate",
                                 name: "金門大橋（舊金山）",
-                                image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1000",
+                        image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1000",
                                 description: "跨越金門海峽的國際橘色懸索橋，是舊金山最著名的地標，清晨或黃昏時常有迷人霧景。",
                                 score: 4.9,
                                 recommend: 5,
@@ -693,7 +785,7 @@
                             {
                                 id: "us-santamonica",
                                 name: "聖莫尼卡海灘（洛杉磯）",
-                                image: "https://images.unsplash.com/photo-1515896769750-31548aa180ed?w=1000",
+                        image: "https://images.unsplash.com/photo-1515896769750-31548aa180ed?w=1000",
                                 description: "66號公路的終點站，碼頭上有摩天輪與遊樂設施，沙灘寬廣，適合欣賞太平洋夕陽與街頭藝人表演。",
                                 score: 4.6,
                                 recommend: 5,
@@ -712,7 +804,7 @@
                             {
                                 id: "us-waikiki",
                                 name: "威基基海灘（歐胡島）",
-                                image: "https://images.unsplash.com/photo-1507876466758-bc54f384809c?w=1000",
+                        image: "https://images.unsplash.com/photo-1507876466758-bc54f384809c?w=1000",
                                 description: "世界知名的度假海灘，海浪平緩適合體驗衝浪初學課程，周邊飯店、購物中心與餐廳林立。",
                                 score: 4.8,
                                 recommend: 5,
@@ -725,7 +817,7 @@
                             {
                                 id: "us-diamondhead",
                                 name: "鑽石頭山（歐胡島）",
-                                image: "https://images.unsplash.com/photo-1542259009477-d625272157b7?w=1000",
+                        image: "https://images.unsplash.com/photo-1542259009477-d625272157b7?w=1000",
                                 description: "一座死火山口遺址，沿著步道登上山頂後，可 360 度俯瞰整個檀香山市區與太平洋海岸線。",
                                 score: 4.7,
                                 recommend: 5,
@@ -747,10 +839,6 @@
         let currentStateKey = null;
         let favorites = JSON.parse(localStorage.getItem("travel_favorites") || "[]");
 
-        function getMinScore() {
-            return parseFloat(document.getElementById("minScoreSelect").value) || 0;
-        }
-
         function updateFavCount() {
             document.getElementById("favCount").textContent = favorites.length;
         }
@@ -765,6 +853,7 @@
             localStorage.setItem("travel_favorites", JSON.stringify(favorites));
             updateFavCount();
 
+            // 重新渲染目前畫面以更新按鈕狀態
             if (currentView === "wishlist") {
                 showWishlist();
             } else {
@@ -782,7 +871,7 @@
             }
         }
 
-        // 取得全站所有景點（附加所屬國家／州標籤）
+        // 取得全站所有景點（附加所屬國家／州標籤，供跨國搜尋與收藏清單使用）
         function getAllSpots() {
             const list = [];
             for (const cKey in travelData) {
@@ -807,14 +896,14 @@
         // 渲染景點卡片
         function renderSpotsHTML(spots, showLocationBadge = false) {
             if (!spots || spots.length === 0) {
-                return `<div class="country-intro"><p class="small">找不到符合條件的景點，試試看調整關鍵字或降低星級篩選門檻。</p></div>`;
+                return `<div class="country-intro"><p class="small">找不到符合條件的景點，試試看調整關鍵字或取消高分篩選。</p></div>`;
             }
 
             return spots.map(spot => {
                 const isSaved = favorites.includes(spot.id);
                 return `
                     <div class="spot">
-                        <img src="${spot.image}" alt="${spot.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+                        ${spot.image ? `<img class="spot-image" src="${spot.image}" alt="${spot.name}" loading="lazy" onerror="this.style.display='none'">` : ""}
                         <div class="spot-info">
                             <div class="spot-header">
                                 <h3>${spot.name}</h3>
@@ -841,13 +930,14 @@
             }).join("");
         }
 
-        // 選擇國家
+        // 選擇國家（統一處理單層與多州國家）
         function selectCountry(countryKey) {
             currentView = "country";
             currentCountryKey = countryKey;
             currentStateKey = null;
             setActiveNav("nav-" + countryKey);
 
+            // 切換國家時清空搜尋框，避免誤以為沒資料
             document.getElementById("searchInput").value = "";
             renderCountryView();
         }
@@ -859,17 +949,18 @@
 
         function renderCountryView() {
             const data = travelData[currentCountryKey];
-            const minScore = getMinScore();
+            const highOnly = document.getElementById("highScoreOnly").checked;
             const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 
+            // 若有輸入搜尋關鍵字，改為全站跨國搜尋
             if (keyword) {
-                renderGlobalSearch(keyword, minScore);
+                renderGlobalSearch(keyword, highOnly);
                 return;
             }
 
             // 情況 A：一般單層國家
             if (data.spots) {
-                const filtered = data.spots.filter(s => s.score >= minScore);
+                const filtered = highOnly ? data.spots.filter(s => s.score >= 4.8) : data.spots;
                 document.getElementById("content").innerHTML = `
                     <div class="country-intro">
                         <h2>${data.name}旅遊推薦</h2>
@@ -897,7 +988,7 @@
 
                 if (currentStateKey && data.states[currentStateKey]) {
                     const state = data.states[currentStateKey];
-                    const filtered = state.spots.filter(s => s.score >= minScore);
+                    const filtered = highOnly ? state.spots.filter(s => s.score >= 4.8) : state.spots;
                     subContent = `
                         <div class="country-intro">
                             <h3>${state.name} 景點介紹</h3>
@@ -921,49 +1012,51 @@
             }
         }
 
-        // 跨國關鍵字與星級搜尋
-        function renderGlobalSearch(keyword, minScore) {
+        // 跨國關鍵字搜尋
+        function renderGlobalSearch(keyword, highOnly) {
             setActiveNav(null);
             const allSpots = getAllSpots();
             const matched = allSpots.filter(s => {
                 const text = `${s.name} ${s.description} ${s.reason} ${s.locationLabel}`.toLowerCase();
-                const passKeyword = !keyword || text.includes(keyword);
-                const passScore = s.score >= minScore;
+                const passKeyword = text.includes(keyword);
+                const passScore = !highOnly || s.score >= 4.8;
                 return passKeyword && passScore;
             });
 
-            const titleParts = [];
-            if (keyword) titleParts.push(`關鍵字「${keyword}」`);
-            if (minScore > 0) titleParts.push(`評分 ${minScore} 顆星以上`);
-
             document.getElementById("content").innerHTML = `
                 <div class="country-intro">
-                    <h2>🔍 篩選結果：${titleParts.join(" ＋ ")}（共 ${matched.length} 筆）</h2>
-                    <p class="small">已自動為您篩選全站所有國家與地區的景點。</p>
+                    <h2>🔍 搜尋結果：「${keyword}」（共 ${matched.length} 筆）</h2>
+                    <p class="small">已自動為您搜尋全站所有國家與地區的景點。</p>
                 </div>
                 ${renderSpotsHTML(matched, true)}
             `;
         }
 
-        // 套用搜尋或星級選單篩選
+        // 套用搜尋或高分篩選
         function applyFilters() {
             const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-            const minScore = getMinScore();
+            const highOnly = document.getElementById("highScoreOnly").checked;
 
             if (keyword) {
-                renderGlobalSearch(keyword, minScore);
+                renderGlobalSearch(keyword, highOnly);
             } else if (currentView === "wishlist") {
                 showWishlist();
             } else if (currentView === "country" && currentCountryKey) {
                 renderCountryView();
-            } else if (minScore > 0) {
-                // 在首頁直接選擇星級門檻時，顯示全站符合該星級的景點
-                renderGlobalSearch("", minScore);
+            } else if (highOnly) {
+                // 在首頁直接勾選「只看 4.8 以上」時顯示全站高分精選
+                const topSpots = getAllSpots().filter(s => s.score >= 4.8);
+                document.getElementById("content").innerHTML = `
+                    <div class="country-intro">
+                        <h2>⭐ 全站高分精選（綜合評分 4.8 以上，共 ${topSpots.length} 筆）</h2>
+                    </div>
+                    ${renderSpotsHTML(topSpots, true)}
+                `;
             } else {
                 document.getElementById("content").innerHTML = `
                     <div class="country-intro">
                         <h2>歡迎來到旅遊推薦網站！</h2>
-                        <p>點選上方國家按鈕查看推薦景點，或直接輸入關鍵字、選擇星級條件跨國搜尋全站景點。</p>
+                        <p>點選上方洲別中的國家查看推薦景點，或直接輸入關鍵字搜尋全站景點。</p>
                     </div>
                 `;
             }
@@ -971,7 +1064,7 @@
 
         function resetFilters() {
             document.getElementById("searchInput").value = "";
-            document.getElementById("minScoreSelect").value = "0";
+            document.getElementById("highScoreOnly").checked = false;
             if (currentView === "wishlist") {
                 showWishlist();
             } else if (currentCountryKey) {
@@ -988,9 +1081,11 @@
         function showWishlist() {
             currentView = "wishlist";
             setActiveNav("nav-wishlist");
-            const minScore = getMinScore();
+            const highOnly = document.getElementById("highScoreOnly").checked;
             const savedSpots = getAllSpots().filter(s => {
-                return favorites.includes(s.id) && s.score >= minScore;
+                const isFav = favorites.includes(s.id);
+                const passScore = !highOnly || s.score >= 4.8;
+                return isFav && passScore;
             });
 
             document.getElementById("content").innerHTML = `
@@ -1000,15 +1095,42 @@
                 </div>
                 ${savedSpots.length > 0
                     ? renderSpotsHTML(savedSpots, true)
-                    : `<div class="country-intro"><p class="small">目前沒有符合條件的收藏景點，可調整上方星級選單或到各國頁面點擊「🤍 加入想去清單」！</p></div>`
+                    : `<div class="country-intro"><p class="small">目前還沒有收藏任何景點，快到各國頁面點擊「🤍 加入想去清單」吧！</p></div>`
                 }
             `;
         }
 
         // 初始化
-        initBannerDots();
-        startBannerAuto();
         updateFavCount();
+        let currentSlide = 0;
+        let carouselTimer;
+        function showSlide(index) {
+            const slides = document.querySelectorAll(".carousel-slide");
+            const dots = document.querySelectorAll(".carousel-dot");
+            if (!slides.length) return;
+            currentSlide = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => slide.classList.toggle("active", i === currentSlide));
+            dots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
+        }
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+            restartCarousel();
+        }
+        function restartCarousel() {
+            clearInterval(carouselTimer);
+            carouselTimer = setInterval(() => showSlide(currentSlide + 1), 4500);
+        }
+        const carouselSlides = document.querySelectorAll(".carousel-slide");
+        const dotsContainer = document.getElementById("carouselDots");
+        carouselSlides.forEach((slide, i) => {
+            const dot = document.createElement("span");
+            dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+            dot.setAttribute("aria-label", `切換至第 ${i + 1} 張`);
+            dot.addEventListener("click", () => { showSlide(i); restartCarousel(); });
+            dotsContainer.appendChild(dot);
+        });
+        restartCarousel();
+
     </script>
 
 </body>
